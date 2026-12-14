@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+python_runtime/
+
+# Build & Release artifacts
+build/
+dist/
+dist_release/
+*.spec
+*.jma2
+*.jmx
+*.emx
+
+# Runtime user data & secrets (NEVER commit user progress or issued licenses)
+user_data/progress.json
+user_data/*.dat
+user_data/*.tmp
+admin_tools/issued_licenses_log.jsonl
+
+# OS files
+.DS_Store
+Thumbs.db

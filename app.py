@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-中学数学ゲームアーケード Vol.2 (Junior High Math Arcade Vol.2)
+中学数学ゲームアーケード Vol.2.5 (Junior High Math Arcade Vol.2.5)
 Zero-Dependency Python Local Server & REST API (default port 8795)
 ==================================================================
 ・Python標準ライブラリのみで完全動作（pip install 不要、Python 3.10+）
-・全6大ゲーム × Lv.0〜Lv.3 問題自動生成・ガチャ図鑑24体・リベンジ道場・ローカルランキング
+・厳選10大ゲーム × Lv.0〜Lv.3 問題自動生成・全22章カリキュラムマップ・ガチャ図鑑24体・リベンジ道場・ローカルランキング
 ・進捗は ./user_data/progress.json へスレッドセーフ＆アトミック保存
 ・--protected モード＆ assets.jma2 オンメモリ復号＆ JMA2. ライセンス認証対応
 
@@ -42,7 +42,7 @@ for _stream in (sys.stdout, sys.stderr):
         except Exception:
             pass
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.5.0"
 DEFAULT_PORT = 8795
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 
@@ -72,6 +72,7 @@ from arcade_engine import (  # noqa: E402
     get_mini_lesson,
     pull_gacha,
 )
+from arcade_engine.game_problems import get_curriculum_game_map  # noqa: E402
 from security import build_config  # noqa: E402
 from security.asset_vault import VAULT_FILENAME, AssetVault  # noqa: E402
 from security.license_guard import LicenseGuard, create_license_key  # noqa: E402
@@ -86,6 +87,8 @@ LICENSE_GUARD: LicenseGuard | None = None
 PROTECTED_MODE: bool = bool(build_config.PROTECTED_RELEASE)
 PROGRESS_LOCK = threading.RLock()
 
+GAME_META: dict[str, dict[str, Any]] = {g["id"]: g for g in get_games_catalog()}
+
 # ---------------------------------------------------------------------------
 # Player Progression, Rank & Atomic Storage
 # ---------------------------------------------------------------------------
@@ -95,10 +98,13 @@ LEVEL_TITLES = [
     (3, "エレベーター操縦士"),
     (5, "天秤バランサー"),
     (8, "レーザーシューター"),
-    (12, "同類項クラフター"),
-    (16, "ピタゴラス建築家"),
-    (20, "ダンジョン勇者"),
-    (30, "中学数学アーケード皇帝"),
+    (11, "同類項クラフター"),
+    (14, "ダブル天秤マスター"),
+    (17, "トレジャー確率博士"),
+    (20, "データ探偵エース"),
+    (24, "立体＆相似ファクトリー長"),
+    (28, "ダンジョン勇者"),
+    (35, "中学数学アーケード皇帝"),
 ]
 
 RANK_ORDER = {"C": 1, "B": 2, "A": 3, "S": 4}
@@ -435,7 +441,12 @@ class MathArcadeHandler(BaseHTTPRequestHandler):
 
             if path == "/api/games":
                 games = get_games_catalog()
-                self._send_json(200, {"ok": True, "games": games, "count": len(games)})
+                self._send_json(200, {
+                    "ok": True,
+                    "games": games,
+                    "count": len(games),
+                    "curriculum_map": get_curriculum_game_map(),
+                })
                 return
 
             if path == "/api/game/pack":
@@ -996,7 +1007,7 @@ def main() -> None:
     url = f"http://{args.host}:{port}"
 
     print("=" * 66)
-    print("  🎮 中学数学ゲームアーケード Vol.2 (Junior High Math Arcade Vol.2)")
+    print(f"  🎮 中学数学ゲームアーケード Vol.2.5 (厳選{len(GAME_IDS)}大ゲーム・全22章対応)")
     print("=" * 66)
     print(f"  URL            : {url}")
     print(f"  保護モード     : {'ON (ライセンス認証必須)' if PROTECTED_MODE else 'OFF (通常モード)'}")
